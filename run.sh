@@ -42,7 +42,9 @@ one() { # one <project> <quality> <hw|-> <run>
 }
 # BENCH_SET=gpu: only the GPU project (master, fast auto, fast prefer-hardware, fast prefer-software, and fast with
 # raw frames encoded by Mosio instead of the page encoder: MOSIO_CANVAS_OUTPUT=raw), one run each
-if [ "${BENCH_SET:-}" = gpu ]; then
+if [ "${BENCH_SET:-}" = gpu-fast ]; then
+  one gpu fast - 1; one gpu fast prefer-software 1
+elif [ "${BENCH_SET:-}" = gpu ]; then
   one gpu master - 1; one gpu fast - 1; one gpu fast prefer-hardware 1; one gpu fast prefer-software 1; one gpu fast raw 1
 else
   for p in sw gpu; do
