@@ -15,6 +15,17 @@ It takes about 5–15 minutes.
 
 To test your own build instead of the npm one: `MOSIO=/path/to/target/release/mosio ./run.sh ~/mosio-bench-out`
 
+## Mac diagnosis
+
+If canvas (`fast`) is much slower than png on a Mac, run this too (about 5 minutes, on the charger):
+
+```bash
+./mac-diag.sh
+```
+
+It runs the GPU set twice, normally and under `caffeinate` (so macOS does not throttle the render), records the power
+state, and prints a zip to send back.
+
 ## Results
 
 - `~/mosio-bench-out/out/summary.tsv`: seconds, ok/error code, capture mode (png/canvas), encoder (hw/sw), file size and canvas stage timings for each run.

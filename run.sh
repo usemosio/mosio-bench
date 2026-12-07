@@ -40,10 +40,15 @@ one() { # one <project> <quality> <hw|-> <run>
   [ "$n" = 1 ] && cp "$ROOT/$p/out/$name.mp4" "$OUT/" 2>/dev/null
   tail -1 "$OUT/summary.tsv"
 }
-for p in sw gpu; do
-  for n in 1 2; do one $p master - $n; one $p fast - $n; one $p fast prefer-hardware $n; done
-  one $p fast prefer-software 1
-done
+# BENCH_SET=gpu: only the GPU project (master, fast auto, fast prefer-hardware, fast prefer-software), one run each
+if [ "${BENCH_SET:-}" = gpu ]; then
+  one gpu master - 1; one gpu fast - 1; one gpu fast prefer-hardware 1; one gpu fast prefer-software 1
+else
+  for p in sw gpu; do
+    for n in 1 2; do one $p master - $n; one $p fast - $n; one $p fast prefer-hardware $n; done
+    one $p fast prefer-software 1
+  done
+fi
 column -t -s $'\t' "$OUT/summary.tsv" || cat "$OUT/summary.tsv"
 # Quality: VMAF of every first-run video against the CPU master (png) render, when ffmpeg has libvmaf
 REF="$OUT/sw-master---1.mp4"
