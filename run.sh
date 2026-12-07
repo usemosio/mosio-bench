@@ -26,7 +26,7 @@ printf 'project\tquality\thw\trun\tsecs\tok\tcode\tcapture\tencoder\tbytes\tenco
 one() { # one <project> <quality> <hw|-> <run>
   local p=$1 q=$2 hw=$3 n=$4 name="$1-$2-$3-$4"
   local t0 t1; t0=$(date +%s.%N 2>/dev/null || date +%s)
-  ( cd "$ROOT/$p" && if [ "$hw" = - ]; then unset MOSIO_CANVAS_HW; else export MOSIO_CANVAS_HW=$hw; fi
+  ( cd "$ROOT/$p" && if [ "$hw" = - ]; then unset MOSIO_CANVAS_HW; elif [ "$hw" = raw ]; then unset MOSIO_CANVAS_HW; export MOSIO_CANVAS_OUTPUT=raw; else export MOSIO_CANVAS_HW=$hw; fi
     "$MOSIO" render . --no-cache $CANARY --quality "$q" -o "out/$name.mp4" > "$OUT/$name.json" 2> "$OUT/$name.err" )
   t1=$(date +%s.%N 2>/dev/null || date +%s)
   node -e '
@@ -40,9 +40,10 @@ one() { # one <project> <quality> <hw|-> <run>
   [ "$n" = 1 ] && cp "$ROOT/$p/out/$name.mp4" "$OUT/" 2>/dev/null
   tail -1 "$OUT/summary.tsv"
 }
-# BENCH_SET=gpu: only the GPU project (master, fast auto, fast prefer-hardware, fast prefer-software), one run each
+# BENCH_SET=gpu: only the GPU project (master, fast auto, fast prefer-hardware, fast prefer-software, and fast with
+# raw frames encoded by Mosio instead of the page encoder: MOSIO_CANVAS_OUTPUT=raw), one run each
 if [ "${BENCH_SET:-}" = gpu ]; then
-  one gpu master - 1; one gpu fast - 1; one gpu fast prefer-hardware 1; one gpu fast prefer-software 1
+  one gpu master - 1; one gpu fast - 1; one gpu fast prefer-hardware 1; one gpu fast prefer-software 1; one gpu fast raw 1
 else
   for p in sw gpu; do
     for n in 1 2; do one $p master - $n; one $p fast - $n; one $p fast prefer-hardware $n; done
