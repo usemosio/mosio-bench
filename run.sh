@@ -23,8 +23,13 @@ JSON
 }
 mk "$ROOT/sw" swiftshader; mk "$ROOT/gpu" gpu
 printf 'project\tquality\thw\trun\tsecs\tok\tcode\tcapture\tencoder\tbytes\tencode_wait\tdraw_element\tload\n' > "$OUT/summary.tsv"
+# BENCH_COOL=<seconds> pauses before every render so a fanless laptop starts each one cool (default 20 on macOS, 0
+# elsewhere); the thermal state before each render goes to $OUT/thermal.log (macOS)
+COOL=${BENCH_COOL:-$([ "$(uname)" = Darwin ] && echo 20 || echo 0)}
 one() { # one <project> <quality> <hw|-> <run>
   local p=$1 q=$2 hw=$3 n=$4 name="$1-$2-$3-$4"
+  [ "$COOL" -gt 0 ] && sleep "$COOL"
+  if [ "$(uname)" = Darwin ]; then { echo "== $name $(date +%T)"; pmset -g therm 2>/dev/null | grep -iE 'limit|warning|level'; } >> "$OUT/thermal.log"; fi
   local t0 t1; t0=$(date +%s.%N 2>/dev/null || date +%s)
   ( cd "$ROOT/$p" && if [ "$hw" = - ]; then unset MOSIO_CANVAS_HW; elif [ "$hw" = raw ]; then unset MOSIO_CANVAS_HW; export MOSIO_CANVAS_OUTPUT=raw; else export MOSIO_CANVAS_HW=$hw; fi
     "$MOSIO" render . --no-cache $CANARY --quality "$q" -o "out/$name.mp4" > "$OUT/$name.json" 2> "$OUT/$name.err" )

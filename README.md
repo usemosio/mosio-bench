@@ -26,6 +26,9 @@ If canvas (`fast`) is much slower than png on a Mac, run this too (about 5 minut
 It runs the GPU set twice, normally and under `caffeinate` (so macOS does not throttle the render), records the power
 state, and prints a zip to send back.
 
+On a Mac each render starts after a 20 s pause (`BENCH_COOL=0` skips it) so a hot, fanless laptop does not make the
+later modes look slower, and `out/thermal.log` records the thermal state before each render.
+
 ## Results
 
 - `~/mosio-bench-out/out/summary.tsv`: seconds, ok/error code, capture mode (png/canvas), encoder (hw/sw), file size and canvas stage timings for each run.
